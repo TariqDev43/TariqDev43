@@ -28,16 +28,6 @@ Each town has a lead agent, every agent has a job, and I run them all from my ph
 
 New features ship as **Town Updates** on [YouTube](https://www.youtube.com/@builtbytariq), [Instagram](https://www.instagram.com/builtbytariq/) and [TikTok](https://www.tiktok.com/@builtbytariq).
 
-### 🚀 Things I've built
-
-| Project | What it is |
-|---|---|
-| 🛰️ [**gods-eye-view**](https://github.com/TariqDev43/gods-eye-view) | A spy-satellite simulator in your browser, with real data on a 3D globe |
-| 🎞️ [**filmcraft**](https://github.com/TariqDev43/filmcraft) · [**photocraft**](https://github.com/TariqDev43/photocraft) · [**lightcraft**](https://github.com/TariqDev43/lightcraft) | Video and photo editors written from scratch in pure Rust |
-| 💪 [**exercises-dataset**](https://github.com/TariqDev43/exercises-dataset) | 1,324 exercises with GIFs, muscle groups and steps in 6 languages |
-| 🤖 [**awesome-ai-agent-tools**](https://github.com/TariqDev43/awesome-ai-agent-tools) | Skills, MCP servers, hooks and CLIs for AI coding agents |
-| 🧩 [**claude-code-skills-lite**](https://github.com/TariqDev43/claude-code-skills-lite) | Handoff, pickup and wrap-up commands + an autosave hook for Claude Code |
-
 ### 📊 GitHub stats
 
 <p align="center">
