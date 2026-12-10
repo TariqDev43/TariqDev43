@@ -1,0 +1,76 @@
+"""Builds branded GitHub stats SVGs for the profile README (run daily)."""
+import json, subprocess, math, datetime, os, sys
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'assets'
+U = 'TariqDev43'
+def gql(q):
+    r = subprocess.run(['gh', 'api', 'graphql', '-f', f'query={q}'], capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)['data']
+d = gql('{user(login:"%s"){createdAt contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{contributionCount date weekday}}}} repositories(ownerAffiliations:OWNER,first:100,isFork:false){totalCount nodes{languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}}}' % U)['user']
+cal = d['contributionsCollection']['contributionCalendar']
+days = [x for w in cal['weeks'] for x in w['contributionDays']]
+total = cal['totalContributions']
+# streaks + best day
+cur = best = run = 0
+for x in days:
+    run = run + 1 if x['contributionCount'] else 0
+    best = max(best, run)
+for x in reversed(days):
+    if x['contributionCount']: cur += 1
+    elif cur or x is days[-1]: 
+        if cur: break
+active = sum(1 for x in days if x['contributionCount'])
+top_day = max(days, key=lambda x: x['contributionCount'])
+years = datetime.date.today().year - int(d['createdAt'][:4])
+langs = {}
+for n in d['repositories']['nodes']:
+    for e in n['languages']['edges']:
+        k = e['node']['name']; langs.setdefault(k, [0, e['node']['color'] or '#888'])[0] += e['size']
+top = sorted(langs.items(), key=lambda t: -t[1][0])[:6]
+tsum = sum(v[0] for _, v in top) or 1
+FONT = "font-family=\"'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif\""
+BG, FG, MUTE, RED, GOLD = '#050505', '#f4f1ec', '#8a8580', '#F40D13', '#ffd9a0'
+def card(w, h, body):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" {FONT}><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="14" fill="{BG}" stroke="#2a2a2a" stroke-width="2"/>{body}</svg>'
+# 1 stats card
+items = [(f'{total:,}', 'contributions this year'), (f'{active}', 'active days'), (f'{best}', 'longest streak (days)'),
+         (f'{d["repositories"]["totalCount"]}', 'repos built'), (f'{years}+', 'years on GitHub'), (f'{top_day["contributionCount"]}', 'best day')]
+b = f'<text x="28" y="44" fill="{RED}" font-size="15" font-weight="700" letter-spacing="2">GITHUB STATS</text>'
+for i, (v, l) in enumerate(items):
+    x, y = 28 + (i % 3) * 156, 100 + (i // 3) * 74
+    b += f'<text x="{x}" y="{y}" fill="{FG}" font-size="30" font-weight="800">{v}</text><text x="{x}" y="{y+22}" fill="{MUTE}" font-size="13">{l}</text>'
+open(f'{OUT}/stats.svg', 'w').write(card(495, 210, b))
+# 2 languages card
+b = f'<text x="28" y="44" fill="{RED}" font-size="15" font-weight="700" letter-spacing="2">MOST USED LANGUAGES</text>'
+x = 28
+for k, (s, c) in top:
+    wpx = max(3, 439 * s / tsum); b += f'<rect x="{x:.1f}" y="62" width="{wpx:.1f}" height="10" fill="{c}"/>'; x += wpx
+b = b.replace('<rect x="28', '<rect rx="0" x="28', 1)
+for i, (k, (s, c)) in enumerate(top):
+    x, y = 28 + (i % 2) * 230, 104 + (i // 2) * 30
+    b += f'<circle cx="{x+6}" cy="{y-5}" r="6" fill="{c}"/><text x="{x+20}" y="{y}" fill="{FG}" font-size="15" font-weight="600">{k}</text><text x="{x+200}" y="{y}" fill="{MUTE}" font-size="14" text-anchor="end">{100*s/tsum:.1f}%</text>'
+open(f'{OUT}/languages.svg', 'w').write(card(495, 210, b))
+# 3 isometric contribution city
+cnts = sorted(x['contributionCount'] for x in days if x['contributionCount'])
+mx = cnts[int(len(cnts) * 0.95) - 1] if cnts else 1
+sx, sy, ox, oy = 11, 6.2, 60, 60
+pal = ['#1b1b1b', '#5a0a0c', '#8f0d10', '#c40f14', '#F40D13', '#ff7a3d']
+cubes = []
+for wi, w in enumerate(cal['weeks']):
+    for x in w['contributionDays']:
+        c = x['contributionCount']; dd = x['weekday']
+        h = 2 if c == 0 else 4 + 46 * math.sqrt(min(c, mx) / mx)
+        lvl = 0 if c == 0 else min(5, 1 + int(4 * min(c, mx) / mx))
+        cubes.append((wi + dd, wi, dd, h, lvl))
+W, H = 860, 470
+b = f'<text x="28" y="44" fill="{RED}" font-size="15" font-weight="700" letter-spacing="2">CONTRIBUTIONS · LAST 12 MONTHS</text><text x="28" y="70" fill="{FG}" font-size="26" font-weight="800">{total:,} contributions</text>'
+def shade(hexc, f):
+    r, g, bb = (int(hexc[i:i+2], 16) for i in (1, 3, 5)); return '#%02x%02x%02x' % tuple(int(v * f) for v in (r, g, bb))
+for _, wi, dd, h, lvl in sorted(cubes):
+    cx = ox + 140 + (wi - dd) * sx; cy = oy + 90 + (wi + dd) * sy * 0.62
+    c = pal[lvl]; top = f'{cx},{cy-h} {cx+sx},{cy-h+sy*0.62} {cx},{cy-h+2*sy*0.62} {cx-sx},{cy-h+sy*0.62}'
+    left = f'{cx-sx},{cy-h+sy*0.62} {cx},{cy-h+2*sy*0.62} {cx},{cy+2*sy*0.62} {cx-sx},{cy+sy*0.62}'
+    right = f'{cx+sx},{cy-h+sy*0.62} {cx},{cy-h+2*sy*0.62} {cx},{cy+2*sy*0.62} {cx+sx},{cy+sy*0.62}'
+    b += f'<polygon points="{left}" fill="{shade(c,0.62)}"/><polygon points="{right}" fill="{shade(c,0.8)}"/><polygon points="{top}" fill="{c}"/>'
+b += f'<text x="{W-28}" y="{H-22}" fill="{MUTE}" font-size="13" text-anchor="end">updated {datetime.date.today():%d %b %Y} · most work is in private repos</text>'
+open(f'{OUT}/contrib.svg', 'w').write(card(W, H, b))
+print(total, active, best, cur, len(top))
