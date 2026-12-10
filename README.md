@@ -14,15 +14,7 @@ Each town has a lead agent, every agent has a job, and I run them all from my ph
 
 ### 🏘️ Team Town
 
-```mermaid
-flowchart LR
-    T(("🧑‍💻 Tariq")) --> A["🧭 Atlas<br/>main leader"]
-    A --> K["🛠️ Kai<br/>apps & games"]
-    A --> H["🎬 Hana<br/>social videos"]
-    A --> M["🛍️ Mika<br/>online shop"]
-    A --> R["📈 Ren<br/>trading research"]
-    A --> Z["✨ Zara<br/>brand"]
-```
+<img src="assets/team.png" alt="Team Town: Tariq, then Atlas the main leader, then leads Kai (apps & games), Hana (social videos), Mika (online shop), Ren (trading research), Zara (brand)" width="100%">
 
 | What it does | How |
 |---|---|
