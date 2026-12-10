@@ -32,7 +32,7 @@ BG, FG, MUTE, RED, GOLD = '#050505', '#f4f1ec', '#8a8580', '#F40D13', '#ffd9a0'
 def card(w, h, body):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" {FONT}><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="14" fill="{BG}" stroke="#2a2a2a" stroke-width="2"/>{body}</svg>'
 # 1 stats card
-items = [(f'{total:,}', 'contributions this year'), (f'{active}', 'active days'), (f'{best}', 'longest streak (days)'),
+items = [(f'{total:,}', 'contributions this year'), (f'{active}', 'active days'), (f'{round(total/max(active,1))}', 'per active day'),
          (f'{d["repositories"]["totalCount"]}', 'repos built'), (f'{years}+', 'years on GitHub'), (f'{top_day["contributionCount"]}', 'best day')]
 b = f'<text x="28" y="44" fill="{RED}" font-size="15" font-weight="700" letter-spacing="2">GITHUB STATS</text>'
 for i, (v, l) in enumerate(items):
