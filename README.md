@@ -30,6 +30,14 @@ Each town has a lead agent, every agent has a job, and I run them all from my ph
 
 New features ship as **Town Updates** on [YouTube](https://www.youtube.com/@builtbytariq), [Instagram](https://www.instagram.com/builtbytariq/) and [TikTok](https://www.tiktok.com/@builtbytariq).
 
+### 🧰 Open source
+
+| Repo | What it does |
+|---|---|
+| ⭐ [**readme-cards**](https://github.com/TariqDev43/readme-cards) | The animated cards on this page: stats, languages, 3D contribution city, typing line. One Python file, no server. |
+
+More tools from Team Town are on the way.
+
 ### 📊 GitHub stats
 
 <p align="center">
