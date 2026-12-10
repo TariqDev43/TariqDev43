@@ -24,6 +24,7 @@ for i, ln in enumerate(LINES):
 cur = anim('x', [(tt / T, X0 + k * CW + 2) for (_, tt, k) in ev], X0 + 2)
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
        f'font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,\'DejaVu Sans Mono\',monospace">'
+       f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="#050505" stroke="#2a2a2a" stroke-width="2"/>'
        f'<text x="20" y="42" fill="#F40D13" font-size="{FS}" font-weight="800">&gt;_</text>{body}'
        f'<rect x="{X0+2}" y="18" width="13" height="30" fill="#F40D13">{cur}'
        f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="0.9s" repeatCount="indefinite"/></rect></svg>')
