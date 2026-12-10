@@ -29,15 +29,19 @@ top = sorted(langs.items(), key=lambda t: -t[1][0])[:6]
 tsum = sum(v[0] for _, v in top) or 1
 FONT = "font-family=\"'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif\""
 BG, FG, MUTE, RED, GOLD = '#050505', '#f4f1ec', '#8a8580', '#F40D13', '#ffd9a0'
+CSS = ('<style>.up{opacity:0;animation:up .6s ease-out forwards}@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}'
+       '.rise{opacity:0;animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}@keyframes rise{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}'
+       '.glow{animation:glow 2.4s ease-in-out 2s infinite}@keyframes glow{50%{opacity:.35}}'
+       '@media (prefers-reduced-motion:reduce){.up,.rise,.glow{animation:none;opacity:1}}</style>')
 def card(w, h, body):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" {FONT}><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="14" fill="{BG}" stroke="#2a2a2a" stroke-width="2"/>{body}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" {FONT}>{CSS}<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="14" fill="{BG}" stroke="#2a2a2a" stroke-width="2"/>{body}</svg>'
 # 1 stats card
 items = [(f'{total:,}', 'contributions this year'), (f'{active}', 'active days'), (f'{round(total/max(active,1))}', 'per active day'),
          (f'{d["repositories"]["totalCount"]}', 'repositories'), (f'{years}+', 'years on GitHub'), (f'{top_day["contributionCount"]}', 'best day')]
 b = f'<text x="28" y="44" fill="{RED}" font-size="15" font-weight="700" letter-spacing="2">GITHUB STATS</text>'
 for i, (v, l) in enumerate(items):
     x, y = 28 + (i % 3) * 156, 100 + (i // 3) * 74
-    b += f'<text x="{x}" y="{y}" fill="{FG}" font-size="30" font-weight="800">{v}</text><text x="{x}" y="{y+22}" fill="{MUTE}" font-size="13">{l}</text>'
+    b += f'<g class="up" style="animation-delay:{0.15+i*0.12:.2f}s"><text x="{x}" y="{y}" fill="{FG}" font-size="30" font-weight="800">{v}</text><text x="{x}" y="{y+22}" fill="{MUTE}" font-size="13">{l}</text></g>'
 open(f'{OUT}/stats.svg', 'w').write(card(495, 210, b))
 # 2 languages card
 b = f'<text x="28" y="44" fill="{RED}" font-size="15" font-weight="700" letter-spacing="2">MOST USED LANGUAGES</text>'
@@ -45,9 +49,10 @@ x = 28
 for k, (s, c) in top:
     wpx = max(3, 439 * s / tsum); b += f'<rect x="{x:.1f}" y="62" width="{wpx:.1f}" height="10" fill="{c}"/>'; x += wpx
 b = b.replace('<rect x="28', '<rect rx="0" x="28', 1)
+i0 = b.index('<rect rx="0"'); b = b[:i0] + '<clipPath id="bar"><rect x="28" y="60" width="0" height="14"><animate attributeName="width" from="0" to="439" begin="0.2s" dur="1.2s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .8 .2 1"/></rect></clipPath><g clip-path="url(#bar)">' + b[i0:] + '</g>'
 for i, (k, (s, c)) in enumerate(top):
     x, y = 28 + (i % 2) * 230, 104 + (i // 2) * 30
-    b += f'<circle cx="{x+6}" cy="{y-5}" r="6" fill="{c}"/><text x="{x+20}" y="{y}" fill="{FG}" font-size="15" font-weight="600">{k}</text><text x="{x+200}" y="{y}" fill="{MUTE}" font-size="14" text-anchor="end">{100*s/tsum:.1f}%</text>'
+    b += f'<g class="up" style="animation-delay:{0.6+i*0.1:.2f}s"><circle cx="{x+6}" cy="{y-5}" r="6" fill="{c}"/><text x="{x+20}" y="{y}" fill="{FG}" font-size="15" font-weight="600">{k}</text><text x="{x+200}" y="{y}" fill="{MUTE}" font-size="14" text-anchor="end">{100*s/tsum:.1f}%</text></g>'
 open(f'{OUT}/languages.svg', 'w').write(card(495, 210, b))
 # 3 isometric contribution city
 cnts = sorted(x['contributionCount'] for x in days if x['contributionCount'])
@@ -70,7 +75,9 @@ for _, wi, dd, h, lvl in sorted(cubes):
     c = pal[lvl]; top = f'{cx},{cy-h} {cx+sx},{cy-h+sy*0.62} {cx},{cy-h+2*sy*0.62} {cx-sx},{cy-h+sy*0.62}'
     left = f'{cx-sx},{cy-h+sy*0.62} {cx},{cy-h+2*sy*0.62} {cx},{cy+2*sy*0.62} {cx-sx},{cy+sy*0.62}'
     right = f'{cx+sx},{cy-h+sy*0.62} {cx},{cy-h+2*sy*0.62} {cx},{cy+2*sy*0.62} {cx+sx},{cy+sy*0.62}'
-    b += f'<polygon points="{left}" fill="{shade(c,0.62)}"/><polygon points="{right}" fill="{shade(c,0.8)}"/><polygon points="{top}" fill="{c}"/>'
+    tp = f'<polygon points="{top}" fill="{c}"/>'
+    if lvl == 5: tp = f'<g class="glow">{tp}</g>'
+    b += f'<g class="rise" style="animation-delay:{0.2+(wi+dd)*0.022:.3f}s"><polygon points="{left}" fill="{shade(c,0.62)}"/><polygon points="{right}" fill="{shade(c,0.8)}"/>{tp}</g>'
 b += f'<text x="{W-28}" y="{H-22}" fill="{MUTE}" font-size="13" text-anchor="end">updated {datetime.date.today():%d %b %Y} · most work is in private repos</text>'
 open(f'{OUT}/contrib.svg', 'w').write(card(W, H, b))
 print(total, active, best, cur, len(top))

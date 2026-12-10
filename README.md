@@ -1,5 +1,7 @@
 <a href="https://builtbytariq.com"><img src="assets/banner.png" alt="Built By Tariq: I run a team of AI agents that build apps, games and videos." width="100%"></a>
 
+<p align="center"><img src="assets/typing.svg" alt="I run a team of AI agents. They build apps, games and videos." width="100%"></p>
+
 <p align="center">
   <a href="https://builtbytariq.com"><img src="https://img.shields.io/badge/builtbytariq.com-050505?style=for-the-badge&logo=googlechrome&logoColor=F40D13" alt="Website"></a>
   <a href="https://www.youtube.com/@builtbytariq"><img src="https://img.shields.io/badge/YouTube-F40D13?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
