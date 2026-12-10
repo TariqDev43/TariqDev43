@@ -10,6 +10,8 @@
 
 ### 👋 Hi, I'm Tariq
 
+<img src="assets/tariq.gif" alt="Tariq" width="140" align="right">
+
 I'm a developer from Sialkot, Pakistan with **two jobs and no spare time**, so I built a town of AI agents to build things for me.
 Each town has a lead agent, every agent has a job, and I run them all from my phone. 📱
 
