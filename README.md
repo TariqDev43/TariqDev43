@@ -35,6 +35,7 @@ New features ship as **Town Updates** on [YouTube](https://www.youtube.com/@buil
 | Repo | What it does |
 |---|---|
 | ⭐ [**readme-cards**](https://github.com/TariqDev43/readme-cards) | The animated cards on this page: stats, languages, 3D contribution city, typing line. One Python file, no server. |
+| 🔑 [**chrome-lease**](https://github.com/TariqDev43/chrome-lease) | Lets several AI agents share one Chrome without closing it on each other, and stops it when nobody needs it. One bash script, Linux. |
 
 More tools from Team Town are on the way.
 
